@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="نظام فواتير ذكي لورش صيانة الأجهزة المحمولة">
+    <title>نظام الفواتير الذكي</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi2YbYuNin2YUg2KfZhNmB2YjYp9iq2YrYsSDYp9mE2LDZg9mKIiwic2hvcnRfbmFtZSI6Itti2YjYp9iq2YrYsSDYsNmD2YrYqSIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMWExYTJlIiwidGhlbWVfY29sb3IiOiIjMWExYTJlIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBSUFBQUFDQUNBWUFBQUE2dFJ3OUFBQUFBWEpTUjBJQXJzNGM2UUFBQUJaMFJWaDBVMjltZEhkaGNtVQdBQjNkM2R5NXBibXR6WTJGd1pTNXZjbWNOcnZ1OEFBQUlLVWxFUVZSNDJ1M2NNVTdDUUJRRjAiLCJzaXplcyI6IjEyOHgxMjgiLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dfQ==">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0096c7;
+            --secondary: #ff006e;
+            --dark-bg: #0a0a0f;
+            --card-bg: #16213e;
+            --card-hover: #1f2f4f;
+            --text: #e9ecef;
+            --text-muted: #adb5bd;
+            --success: #06ffa5;
+            --warning: #ffd60a;
+            --danger: #ff006e;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 110, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 100%;
+            margin: 0 auto;
+            padding-bottom: 80px;
+        }
+        
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(22, 33, 62, 0.8) 100%);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .app-title {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stats-badge {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--success);
+        }
+        
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 15px 20px;
+            background: var(--glass);
+            border-bottom: 1px solid var(--glass-border);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .tab-btn:hover {
+            background: var(--glass);
+            transform: translateY(-2px);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        /* Content Sections */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Form Section */
+        .form-section {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .form-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            gap: 16px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .form-input,
+        .form-textarea {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.05);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            margin-top: 10px;
+            font-family: 'Cairo', sans-serif;
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        /* Invoice List */
+        .invoices-section {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .search-bar {
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            width: 100%;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 14px 16px 14px 45px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .search-wrapper {
+            position: relative;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        
+        .invoices-grid {
+            display: grid;
+            gap: 16px;
+        }
+        
+        .invoice-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .invoice-card:hover {
+            background: var(--card-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .invoice-number {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .invoice-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--glass);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        
+        .invoice-details {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .invoice-detail {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .detail-label {
+            color: var(--text-muted);
+        }
+        
+        .detail-value {
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        .invoice-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--success);
+            margin-top: 12px;
+        }
+        
+        .invoice-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--glass-border);
+        }
+        
+        .btn-action {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: var(--glass);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .btn-action:hover {
+            background: var(--glass);
+            transform: scale(1.05);
+        }
+        
+        .btn-edit {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-delete {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        
+        .btn-print {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .btn-close {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text);
+            font-size: 20px;
+        }
+        
+        .btn-close:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            transform: rotate(90deg);
+        }
+        
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+        
+        #qrCodeCanvas {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .print-actions {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        /* Stats Section */
+        .stats-section {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(22, 33, 62, 0.8) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--success);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--card-bg);
+            color: var(--text);
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .toast.success {
+            border-color: var(--success);
+        }
+        
+        .toast.error {
+            border-color: var(--danger);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-title {
+                font-size: 16px;
+            }
+            
+            .stats-badge {
+                font-size: 11px;
+                padding: 6px 12px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="app-logo">
+                    <div class="logo-icon">🔧</div>
+                    <h1 class="app-title">نظام الفواتير الذكي</h1>
+                </div>
+                <div class="stats-badge">
+                    <span id="totalInvoices">0</span> فاتورة
+                </div>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab('new')">➕ فاتورة جديدة</button>
+            <button class="tab-btn" onclick="switchTab('list')">📋 الفواتير</button>
+            <button class="tab-btn" onclick="switchTab('stats')">📊 الإحصائيات</button>
+        </nav>
+
+        <!-- New Invoice Form -->
+        <div id="newTab" class="tab-content active">
+            <section class="form-section">
+                <div class="form-card">
+                    <h2 class="form-title">
+                        <span>📝</span>
+                        إنشاء فاتورة جديدة
+                    </h2>
+                    <form id="invoiceForm" class="form-grid">
+                        <input type="hidden" id="invoiceId">
+                        
+                        <div class="form-group">
+                            <label class="form-label">📅 التاريخ</label>
+                            <input type="date" id="date" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">👤 اسم العميل</label>
+                            <input type="text" id="customerName" class="form-input" placeholder="أحمد محمد..." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">📱 رقم الجوال</label>
+                            <input type="tel" id="customerPhone" class="form-input" placeholder="05xxxxxxxx" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">📱 نوع الجهاز</label>
+                            <input type="text" id="deviceType" class="form-input" placeholder="iPhone 14 Pro" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">🔢 رقم IMEI</label>
+                            <input type="text" id="imei" class="form-input" placeholder="356789012345678">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">🔧 سبب العطل</label>
+                            <textarea id="issue" class="form-textarea" placeholder="وصف المشكلة..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">🛠️ قطع الغيار المستخدمة</label>
+                            <textarea id="parts" class="form-textarea" placeholder="قائمة القطع..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">💰 تكلفة القطع (ريال)</label>
+                            <input type="number" id="partsCost" class="form-input" placeholder="0" value="0" min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">🔧 أجرة الصيانة (ريال)</label>
+                            <input type="number" id="laborCost" class="form-input" placeholder="0" value="0" min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">📅 تاريخ التسليم المتوقع</label>
+                            <input type="date" id="deliveryDate" class="form-input" required>
+                        </div>
+
+                        <button type="submit" class="btn-primary">💾 حفظ الفاتورة</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- Invoices List -->
+        <div id="listTab" class="tab-content">
+            <section class="invoices-section">
+                <div class="search-bar">
+                    <div class="search-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" class="search-input" placeholder="ابحث عن فاتورة...">
+                    </div>
+                </div>
+                <div id="invoicesList" class="invoices-grid"></div>
+            </section>
+        </div>
+
+        <!-- Statistics -->
+        <div id="statsTab" class="tab-content">
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-label">إجمالي الفواتير</div>
+                        <div class="stat-value" id="statTotal">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-label">إجمالي الإيرادات</div>
+                        <div class="stat-value" id="statRevenue">0 ر.س</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-label">متوسط الفاتورة</div>
+                        <div class="stat-value" id="statAverage">0 ر.س</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">رمز QR للفاتورة</h3>
+                <button class="btn-close" onclick="closeQRModal()">×</button>
+            </div>
+            <div class="qr-container">
+                <canvas id="qrCodeCanvas"></canvas>
+            </div>
+            <div id="invoiceInfo"></div>
+            <div class="print-actions">
+                <button class="btn-primary" onclick="downloadQR()">📥 تحميل QR Code</button>
+                <button class="btn-primary" onclick="printInvoice()">🖨️ طباعة الملصق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        // Database
+        let db;
+        let currentInvoiceForQR = null;
+
+        // Initialize IndexedDB
+        function initDB() {
+            const request = indexedDB.open('InvoiceDB', 1);
+            
+            request.onerror = () => {
+                showToast('فشل فتح قاعدة البيانات', 'error');
+            };
+            
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                loadInvoices();
+                updateStats();
+            };
+            
+            request.onupgradeneeded = (event) => {
+                db = event.target.result;
+                if (!db.objectStoreNames.contains('invoices')) {
+                    const objectStore = db.createObjectStore('invoices', { keyPath: 'id', autoIncrement: true });
+                    objectStore.createIndex('customerName', 'customerName', { unique: false });
+                    objectStore.createIndex('date', 'date', { unique: false });
+                }
+            };
+        }
+
+        // Save Invoice
+        document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const invoice = {
+                date: document.getElementById('date').value,
+                customerName: document.getElementById('customerName').value,
+                customerPhone: document.getElementById('customerPhone').value,
+                deviceType: document.getElementById('deviceType').value,
+                imei: document.getElementById('imei').value,
+                issue: document.getElementById('issue').value,
+                parts: document.getElementById('parts').value,
+                partsCost: parseFloat(document.getElementById('partsCost').value) || 0,
+                laborCost: parseFloat(document.getElementById('laborCost').value) || 0,
+                deliveryDate: document.getElementById('deliveryDate').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            invoice.total = invoice.partsCost + invoice.laborCost;
+            
+            const invoiceId = document.getElementById('invoiceId').value;
+            
+            if (invoiceId) {
+                invoice.id = parseInt(invoiceId);
+                updateInvoice(invoice);
+            } else {
+                saveInvoice(invoice);
+            }
+        });
+
+        function saveInvoice(invoice) {
+            const transaction = db.transaction(['invoices'], 'readwrite');
+            const objectStore = transaction.objectStore('invoices');
+            const request = objectStore.add(invoice);
+            
+            request.onsuccess = () => {
+                showToast('✅ تم حفظ الفاتورة بنجاح', 'success');
+                document.getElementById('invoiceForm').reset();
+                document.getElementById('invoiceId').value = '';
+                setDefaultDates();
+                loadInvoices();
+                updateStats();
+            };
+            
+            request.onerror = () => {
+                showToast('❌ فشل حفظ الفاتورة', 'error');
+            };
+        }
+
+        function updateInvoice(invoice) {
+            const transaction = db.transaction(['invoices'], 'readwrite');
+            const objectStore = transaction.objectStore('invoices');
+            const request = objectStore.put(invoice);
+            
+            request.onsuccess = () => {
+                showToast('✅ تم تحديث الفاتورة بنجاح', 'success');
+                document.getElementById('invoiceForm').reset();
+                document.getElementById('invoiceId').value = '';
+                setDefaultDates();
+                loadInvoices();
+                updateStats();
+                switchTab('list');
+            };
+            
+            request.onerror = () => {
+                showToast('❌ فشل تحديث الفاتورة', 'error');
+            };
+        }
+
+        // Load Invoices
+        function loadInvoices() {
+            const transaction = db.transaction(['invoices'], 'readonly');
+            const objectStore = transaction.objectStore('invoices');
+            const request = objectStore.getAll();
+            
+            request.onsuccess = (event) => {
+                const invoices = event.target.result;
+                displayInvoices(invoices);
+            };
+        }
+
+        function displayInvoices(invoices) {
+            const container = document.getElementById('invoicesList');
+            
+            if (invoices.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <h3>لا توجد فواتير بعد</h3>
+                        <p>ابدأ بإنشاء أول فاتورة</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = invoices.reverse().map(inv => `
+                <div class="invoice-card">
+                    <div class="invoice-header">
+                        <div class="invoice-number">#${inv.id || 'N/A'}</div>
+                        <div class="invoice-date">${new Date(inv.date).toLocaleDateString('ar-SA')}</div>
+                    </div>
+                    <div class="invoice-details">
+                        <div class="invoice-detail">
+                            <span class="detail-label">العميل:</span>
+                            <span class="detail-value">${inv.customerName}</span>
+                        </div>
+                        <div class="invoice-detail">
+                            <span class="detail-label">الجهاز:</span>
+                            <span class="detail-value">${inv.deviceType}</span>
+                        </div>
+                        <div class="invoice-detail">
+                            <span class="detail-label">العطل:</span>
+                            <span class="detail-value">${inv.issue.substring(0, 30)}...</span>
+                        </div>
+                        <div class="invoice-detail">
+                            <span class="detail-label">التسليم:</span>
+                            <span class="detail-value">${new Date(inv.deliveryDate).toLocaleDateString('ar-SA')}</span>
+                        </div>
+                    </div>
+                    <div class="invoice-amount">${inv.total.toFixed(2)} ريال</div>
+                    <div class="invoice-actions">
+                        <button class="btn-action btn-edit" onclick="editInvoice(${inv.id})">✏️ تعديل</button>
+                        <button class="btn-action btn-print" onclick="showQRCode(${inv.id})">🔲 QR Code</button>
+                        <button class="btn-action btn-delete" onclick="deleteInvoice(${inv.id})">🗑️ حذف</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('totalInvoices').textContent = invoices.length;
+        }
+
+        // Edit Invoice
+        function editInvoice(id) {
+            const transaction = db.transaction(['invoices'], 'readonly');
+            const objectStore = transaction.objectStore('invoices');
+            const request = objectStore.get(id);
+            
+            request.onsuccess = (event) => {
+                const invoice = event.target.result;
+                
+                document.getElementById('invoiceId').value = invoice.id;
+                document.getElementById('date').value = invoice.date;
+                document.getElementById('customerName').value = invoice.customerName;
+                document.getElementById('customerPhone').value = invoice.customerPhone;
+                document.getElementById('deviceType').value = invoice.deviceType;
+                document.getElementById('imei').value = invoice.imei;
+                document.getElementById('issue').value = invoice.issue;
+                document.getElementById('parts').value = invoice.parts;
+                document.getElementById('partsCost').value = invoice.partsCost;
+                document.getElementById('laborCost').value = invoice.laborCost;
+                document.getElementById('deliveryDate').value = invoice.deliveryDate;
+                
+                switchTab('new');
+                window.scrollTo(0, 0);
+            };
+        }
+
+        // Delete Invoice
+        function deleteInvoice(id) {
+            if (!confirm('هل أنت متأكد من حذف هذه الفاتورة؟')) return;
+            
+            const transaction = db.transaction(['invoices'], 'readwrite');
+            const objectStore = transaction.objectStore('invoices');
+            const request = objectStore.delete(id);
+            
+            request.onsuccess = () => {
+                showToast('🗑️ تم حذف الفاتورة', 'success');
+                loadInvoices();
+                updateStats();
+            };
+        }
+
+        // Show QR Code
+        function showQRCode(id) {
+            const transaction = db.transaction(['invoices'], 'readonly');
+            const objectStore = transaction.objectStore('invoices');
+            const request = objectStore.get(id);
+            
+            request.onsuccess = (event) => {
+                const invoice = event.target.result;
+                currentInvoiceForQR = invoice;
+                
+                const qrText = `
+فاتورة رقم: ${invoice.id}
+التاريخ: ${new Date(invoice.date).toLocaleDateString('ar-SA')}
+العميل: ${invoice.customerName}
+الجوال: ${invoice.customerPhone}
+الجهاز: ${invoice.deviceType}
+IMEI: ${invoice.imei || 'غير محدد'}
+العطل: ${invoice.issue}
+قطع الغيار: ${invoice.parts || 'لا يوجد'}
+تكلفة القطع: ${invoice.partsCost} ريال
+أجرة الصيانة: ${invoice.laborCost} ريال
+المجموع: ${invoice.total} ريال
+تاريخ التسليم: ${new Date(invoice.deliveryDate).toLocaleDateString('ar-SA')}
+                `.trim();
+                
+                // Clear previous QR
+                const qrContainer = document.querySelector('.qr-container');
+                qrContainer.innerHTML = '<canvas id="qrCodeCanvas"></canvas>';
+                
+                // Generate new QR
+                new QRCode(document.getElementById('qrCodeCanvas'), {
+                    text: qrText,
+                    width: 256,
+                    height: 256,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                
+                // Show invoice info
+                document.getElementById('invoiceInfo').innerHTML = `
+                    <div style="margin: 20px 0; padding: 20px; background: var(--glass); border-radius: 12px; text-align: right;">
+                        <h4 style="color: var(--primary); margin-bottom: 15px;">معلومات الفاتورة</h4>
+                        <div style="display: grid; gap: 8px; font-size: 14px;">
+                            <div><strong>رقم الفاتورة:</strong> #${invoice.id}</div>
+                            <div><strong>العميل:</strong> ${invoice.customerName}</div>
+                            <div><strong>الجهاز:</strong> ${invoice.deviceType}</div>
+                            <div><strong>المجموع:</strong> ${invoice.total} ريال</div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('qrModal').classList.add('active');
+            };
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').classList.remove('active');
+        }
+
+        function downloadQR() {
+            const canvas = document.querySelector('#qrCodeCanvas canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = `فاتورة_${currentInvoiceForQR.id}_QR.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                showToast('📥 تم تحميل QR Code', 'success');
+            }
+        }
+
+        function printInvoice() {
+            if (!currentInvoiceForQR) return;
+            
+            const canvas = document.querySelector('#qrCodeCanvas canvas');
+            const qrImage = canvas ? canvas.toDataURL() : '';
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>ملصق الفاتورة #${currentInvoiceForQR.id}</title>
+                    <style>
+                        @page { size: 80mm auto; margin: 0; }
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            padding: 10mm; 
+                            margin: 0;
+                            text-align: center;
+                        }
+                        .header { 
+                            font-size: 18px; 
+                            font-weight: bold; 
+                            margin-bottom: 10px;
+                            border-bottom: 2px solid #000;
+                            padding-bottom: 5px;
+                        }
+                        .info { 
+                            text-align: right; 
+                            margin: 10px 0; 
+                            font-size: 12px;
+                            line-height: 1.6;
+                        }
+                        .qr { 
+                            margin: 15px 0; 
+                        }
+                        .qr img { 
+                            width: 150px; 
+                            height: 150px; 
+                        }
+                        .footer {
+                            font-size: 10px;
+                            margin-top: 10px;
+                            color: #666;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">🔧 ورشة صيانة الأجهزة المحمولة 🔧</div>
+                    <div class="info">
+                        <div><strong>رقم الفاتورة:</strong> #${currentInvoiceForQR.id}</div>
+                        <div><strong>العميل:</strong> ${currentInvoiceForQR.customerName}</div>
+                        <div><strong>الجوال:</strong> ${currentInvoiceForQR.customerPhone}</div>
+                        <div>────────────────────</div>
+                        <div><strong>الجهاز:</strong> ${currentInvoiceForQR.deviceType}</div>
+                        <div><strong>العطل:</strong> ${currentInvoiceForQR.issue}</div>
+                        <div><strong>المجموع:</strong> ${currentInvoiceForQR.total} ريال</div>
+                        <div>────────────────────</div>
+                        <div><strong>تاريخ الاستلام:</strong> ${new Date(currentInvoiceForQR.date).toLocaleDateString('ar-SA')}</div>
+                        <div><strong>تاريخ التسليم:</strong> ${new Date(currentInvoiceForQR.deliveryDate).toLocaleDateString('ar-SA')}</div>
+                    </div>
+                    ${qrImage ? `
+                        <div class="qr">
+                            <img src="${qrImage}" alt="QR Code">
+                            <div class="footer">امسح الكود لعرض التفاصيل</div>
+                        </div>
+                    ` : ''}
+                </body>
+                </html>
+            `);
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+
+        // Statistics
+        function updateStats() {
+            const transaction = db.transaction(['invoices'], 'readonly');
+            const objectStore = transaction.objectStore('invoices');
+            const request = objectStore.getAll();
+            
+            request.onsuccess = (event) => {
+                const invoices = event.target.result;
+                const total = invoices.length;
+                const revenue = invoices.reduce((sum, inv) => sum + inv.total, 0);
+                const average = total > 0 ? revenue / total : 0;
+                
+                document.getElementById('statTotal').textContent = total;
+                document.getElementById('statRevenue').textContent = revenue.toFixed(2) + ' ر.س';
+                document.getElementById('statAverage').textContent = average.toFixed(2) + ' ر.س';
+            };
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            const transaction = db.transaction(['invoices'], 'readonly');
+            const objectStore = transaction.objectStore('invoices');
+            const request = objectStore.getAll();
+            
+            request.onsuccess = (event) => {
+                const invoices = event.target.result;
+                const filtered = invoices.filter(inv => 
+                    inv.customerName.toLowerCase().includes(searchTerm) ||
+                    inv.deviceType.toLowerCase().includes(searchTerm) ||
+                    inv.issue.toLowerCase().includes(searchTerm) ||
+                    (inv.id && inv.id.toString().includes(searchTerm))
+                );
+                displayInvoices(filtered);
+            };
+        });
+
+        // Tab Switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`button[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+            
+            if (tab === 'stats') updateStats();
+            if (tab === 'list') loadInvoices();
+        }
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Set Default Dates
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 2);
+            const deliveryDate = tomorrow.toISOString().split('T')[0];
+            
+            document.getElementById('date').value = today;
+            document.getElementById('deliveryDate').value = deliveryDate;
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initDB();
+            setDefaultDates();
+        });
+
+        // Close modal on outside click
+        document.getElementById('qrModal').addEventListener('click', (e) => {
+            if (e.target.id === 'qrModal') {
+                closeQRModal();
+            }
+        });
+    </script>
+</body>
+</html>
